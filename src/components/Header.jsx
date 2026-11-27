@@ -15,12 +15,17 @@ function Header({ currentView, setCurrentView, user, onLogout, onAddNew }) {
 
   return (
     <header className="header">
+      <div className="header-top-bar">
+        <span>🏫 ABESEC Ghaziabad</span>
+        <span>Student Internship Tracker — Full Stack Development Project</span>
+      </div>
       <div className="header-inner">
         <div className="header-brand">
           <div className="header-logo">🎯</div>
           <h1 className="header-title">
             Intern<span>Track</span>
           </h1>
+          <span className="header-college-badge">ABESEC</span>
         </div>
 
         <nav className="header-nav">
@@ -62,6 +67,9 @@ function Header({ currentView, setCurrentView, user, onLogout, onAddNew }) {
                     <div>
                       <div className="user-menu-name">{user?.fullName}</div>
                       <div className="user-menu-email">{user?.email}</div>
+                      {user?.role && (
+                        <span className={`user-menu-role ${user.role}`}>{user.role}</span>
+                      )}
                     </div>
                   </div>
                   <div className="user-menu-divider"></div>

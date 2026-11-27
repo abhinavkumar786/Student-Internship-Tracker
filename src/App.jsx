@@ -4,6 +4,7 @@ import Dashboard from './components/Dashboard'
 import InternshipList from './components/InternshipList'
 import InternshipForm from './components/InternshipForm'
 import AuthPage from './components/AuthPage'
+import Footer from './components/Footer'
 import './App.css'
 
 const SAMPLE_DATA = [
@@ -212,6 +213,8 @@ function App() {
           />
         )}
       </main>
+
+      <Footer />
 
       {showForm && (
         <InternshipForm

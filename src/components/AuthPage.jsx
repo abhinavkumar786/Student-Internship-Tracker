@@ -1,5 +1,45 @@
 import { useState } from 'react'
 
+const DEFAULT_USERS = [
+  {
+    id: 'admin-001',
+    fullName: 'Admin',
+    email: 'admin@abesec.ac.in',
+    password: 'admin123',
+    university: 'ABESEC Ghaziabad',
+    role: 'admin',
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+  {
+    id: 'student-001',
+    fullName: 'Abhinav Kumar',
+    email: 'student@abesec.ac.in',
+    password: 'student123',
+    university: 'ABESEC Ghaziabad',
+    role: 'student',
+    createdAt: '2026-01-01T00:00:00.000Z',
+  },
+]
+
+function initializeUsers() {
+  const existing = localStorage.getItem('users')
+  if (!existing) {
+    localStorage.setItem('users', JSON.stringify(DEFAULT_USERS))
+    return DEFAULT_USERS
+  }
+  const users = JSON.parse(existing)
+  // Ensure default accounts always exist
+  let updated = false
+  for (const def of DEFAULT_USERS) {
+    if (!users.find((u) => u.id === def.id)) {
+      users.push(def)
+      updated = true
+    }
+  }
+  if (updated) localStorage.setItem('users', JSON.stringify(users))
+  return users
+}
+
 function AuthPage({ onLogin }) {
   const [isLogin, setIsLogin] = useState(true)
   const [form, setForm] = useState({
@@ -8,6 +48,7 @@ function AuthPage({ onLogin }) {
     password: '',
     confirmPassword: '',
     university: '',
+    role: 'student',
   })
   const [error, setError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -27,6 +68,8 @@ function AuthPage({ onLogin }) {
       return
     }
 
+    const users = initializeUsers()
+
     if (!isLogin) {
       // Sign Up
       if (!form.fullName.trim()) {
@@ -42,31 +85,27 @@ function AuthPage({ onLogin }) {
         return
       }
 
-      // Check if user already exists
-      const users = JSON.parse(localStorage.getItem('users') || '[]')
       if (users.find((u) => u.email === form.email)) {
         setError('An account with this email already exists.')
         return
       }
 
-      // Save new user
       const newUser = {
         id: Date.now().toString(),
         fullName: form.fullName,
         email: form.email,
         password: form.password,
         university: form.university,
+        role: form.role,
         createdAt: new Date().toISOString(),
       }
       users.push(newUser)
       localStorage.setItem('users', JSON.stringify(users))
 
-      // Auto login
       const { password, ...safeUser } = newUser
       onLogin(safeUser)
     } else {
       // Login
-      const users = JSON.parse(localStorage.getItem('users') || '[]')
       const user = users.find(
         (u) => u.email === form.email && u.password === form.password
       )
@@ -95,6 +134,7 @@ function AuthPage({ onLogin }) {
               Intern<span>Track</span>
             </h1>
           </div>
+          <div className="auth-college-name">🏫 ABESEC Ghaziabad</div>
           <h2 className="auth-tagline">
             Track your internship journey,
             <br />
@@ -121,6 +161,17 @@ function AuthPage({ onLogin }) {
                 <h4>Progress Tracking</h4>
                 <p>Monitor your success rate over time</p>
               </div>
+            </div>
+          </div>
+          <div className="auth-credentials-box">
+            <h4>🔑 Demo Login Credentials</h4>
+            <div className="cred-row">
+              <span className="cred-role admin-role">Admin</span>
+              <code>admin@abesec.ac.in</code> / <code>admin123</code>
+            </div>
+            <div className="cred-row">
+              <span className="cred-role student-role">Student</span>
+              <code>student@abesec.ac.in</code> / <code>student123</code>
             </div>
           </div>
         </div>
@@ -168,26 +219,38 @@ function AuthPage({ onLogin }) {
                     name="email"
                     value={form.email}
                     onChange={handleChange}
-                    placeholder="you@university.edu"
+                    placeholder="you@abesec.ac.in"
                     required
                   />
                 </div>
               </div>
 
               {!isLogin && (
-                <div className="auth-field">
-                  <label>University / College</label>
-                  <div className="auth-input-wrapper">
-                    <span className="auth-input-icon">🏫</span>
-                    <input
-                      type="text"
-                      name="university"
-                      value={form.university}
-                      onChange={handleChange}
-                      placeholder="e.g. MIT, Stanford"
-                    />
+                <>
+                  <div className="auth-field">
+                    <label>University / College</label>
+                    <div className="auth-input-wrapper">
+                      <span className="auth-input-icon">🏫</span>
+                      <input
+                        type="text"
+                        name="university"
+                        value={form.university}
+                        onChange={handleChange}
+                        placeholder="e.g. ABESEC Ghaziabad"
+                      />
+                    </div>
                   </div>
-                </div>
+                  <div className="auth-field">
+                    <label>Role</label>
+                    <div className="auth-input-wrapper">
+                      <span className="auth-input-icon">🎓</span>
+                      <select name="role" value={form.role} onChange={handleChange} className="auth-select">
+                        <option value="student">Student</option>
+                        <option value="admin">Admin</option>
+                      </select>
+                    </div>
+                  </div>
+                </>
               )}
 
               <div className="auth-field">
@@ -235,12 +298,27 @@ function AuthPage({ onLogin }) {
             </form>
 
             <div className="auth-divider">
-              <span>or</span>
+              <span>or continue as</span>
             </div>
 
-            <button className="auth-demo-btn" onClick={() => onLogin({ fullName: 'Demo User', email: 'demo@example.com', id: 'demo' })}>
-              🚀 Try with Demo Account
-            </button>
+            <div className="auth-quick-login">
+              <button
+                className="auth-quick-btn admin-quick"
+                onClick={() =>
+                  onLogin({ id: 'admin-001', fullName: 'Admin', email: 'admin@abesec.ac.in', role: 'admin', university: 'ABESEC Ghaziabad' })
+                }
+              >
+                🛡️ Login as Admin
+              </button>
+              <button
+                className="auth-quick-btn student-quick"
+                onClick={() =>
+                  onLogin({ id: 'student-001', fullName: 'Abhinav Kumar', email: 'student@abesec.ac.in', role: 'student', university: 'ABESEC Ghaziabad' })
+                }
+              >
+                🎓 Login as Student
+              </button>
+            </div>
 
             <div className="auth-switch">
               {isLogin ? (
@@ -261,6 +339,10 @@ function AuthPage({ onLogin }) {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="auth-footer">
+        <p>©️ 2026 ABESEC Ghaziabad • Full Stack Development Project • CSE — Section CSE-11</p>
       </div>
     </div>
   )
